@@ -1,0 +1,1062 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDoリスト</title>
+
+    <style>
+        /* =========================
+           CSS：ページ全体のデザイン
+        ========================= */
+
+        body {
+            font-family: "Yu Gothic", "Meiryo", sans-serif;
+            background-color: #e5e5e5;
+            color: #333333;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: #fdfdfd;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #444444;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 25px;
+            color: #444444;
+        }
+
+        /* =========================
+           CSS：ボタンの立体的なデザイン
+        ========================= */
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+        }
+
+        .month-button {
+            background: linear-gradient(145deg, #ffffff, #d8d8d8);
+            color: #444444;
+            border-radius: 9px;
+            padding: 8px 14px;
+            font-size: 16px;
+            box-shadow:
+                3px 3px 6px #c5c5c5,
+                -3px -3px 6px #ffffff;
+        }
+
+        .month-button:hover {
+            background: linear-gradient(145deg, #eeeeee, #d0d0d0);
+        }
+
+        .month-button:active {
+            transform: translateY(3px);
+            box-shadow:
+                inset 3px 3px 5px #c5c5c5,
+                inset -3px -3px 5px #ffffff;
+        }
+
+        #addButton {
+            background: linear-gradient(145deg, #777777, #444444);
+            color: white;
+            padding: 11px 18px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            box-shadow:
+                0 5px 0 #303030,
+                0 7px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        #addButton:hover {
+            background: linear-gradient(145deg, #888888, #555555);
+            transform: translateY(-2px);
+            box-shadow:
+                0 7px 0 #303030,
+                0 9px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        #addButton:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 1px 0 #303030,
+                0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .delete-button {
+            background: linear-gradient(145deg, #f0f0f0, #cccccc);
+            color: #444444;
+            padding: 6px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            box-shadow:
+                0 3px 0 #aaaaaa,
+                0 4px 6px rgba(0, 0, 0, 0.12);
+            flex-shrink: 0;
+        }
+
+        .delete-button:hover {
+            background: linear-gradient(145deg, #e5e5e5, #bbbbbb);
+        }
+
+        .delete-button:active {
+            transform: translateY(3px);
+            box-shadow:
+                0 0 0 #aaaaaa,
+                0 1px 2px rgba(0, 0, 0, 0.12);
+        }
+
+        button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #888888;
+            outline-offset: 3px;
+        }
+
+        /* =========================
+           CSS：カレンダー
+        ========================= */
+
+        .calendar {
+            background-color: #eeeeee;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow:
+                inset 2px 2px 5px #d3d3d3,
+                inset -2px -2px 5px #ffffff;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        #monthYear {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .day-name {
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 0;
+            color: #555555;
+        }
+
+        .day {
+            background-color: #fafafa;
+            border-radius: 7px;
+            padding: 9px 0;
+            font-size: 13px;
+            cursor: pointer;
+            min-height: 18px;
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+            transition: all 0.15s ease;
+        }
+
+        .day:hover {
+            background-color: #dddddd;
+            transform: translateY(-2px);
+        }
+
+        .day.selected {
+            background: linear-gradient(145deg, #777777, #444444);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 3px 0 #303030;
+        }
+
+        .day.has-todo {
+            border: 1px solid #888888;
+        }
+
+        .day.today {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .empty {
+            visibility: hidden;
+        }
+
+        /* =========================
+           CSS：ToDo入力欄と期限
+        ========================= */
+
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        #todoInput {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #fafafa;
+            box-sizing: border-box;
+        }
+
+        .deadline-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .deadline-area label {
+            font-size: 13px;
+            color: #555555;
+        }
+
+        #deadlineInput {
+            flex: 1;
+            min-width: 130px;
+            padding: 9px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            background-color: #fafafa;
+            box-sizing: border-box;
+        }
+
+        #addButton {
+            width: 100%;
+        }
+
+        /* =========================
+           CSS：ToDo一覧
+        ========================= */
+
+        #todoList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 12px 10px;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        .todo-item input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #555555;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .todo-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .todo-text {
+            display: block;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .todo-text.completed {
+            text-decoration: line-through;
+            color: #999999;
+        }
+
+        .deadline-text {
+            display: block;
+            margin-top: 5px;
+            font-size: 11px;
+            color: #777777;
+        }
+
+        .deadline-text.overdue {
+            color: #b04a4a;
+            font-weight: bold;
+        }
+
+        .deadline-text.completed-deadline {
+            color: #aaaaaa;
+        }
+
+        #emptyMessage {
+            text-align: center;
+            color: #999999;
+            font-size: 14px;
+            padding: 20px 0;
+        }
+
+        #todoCount {
+            text-align: right;
+            font-size: 13px;
+            color: #777777;
+            margin-top: 12px;
+        }
+
+        /* =========================
+           CSS：おみくじ
+        ========================= */
+
+        .omikuji-area {
+            margin-top: 35px;
+            padding: 20px 15px;
+            background-color: #eeeeee;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow:
+                inset 2px 2px 5px #d3d3d3,
+                inset -2px -2px 5px #ffffff;
+        }
+
+        .omikuji-area h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .omikuji-description {
+            font-size: 13px;
+            color: #777777;
+            margin-bottom: 18px;
+        }
+
+        #omikujiButton {
+            background: linear-gradient(145deg, #777777, #444444);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            box-shadow:
+                0 5px 0 #303030,
+                0 7px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        #omikujiButton:hover {
+            background: linear-gradient(145deg, #888888, #555555);
+            transform: translateY(-2px);
+            box-shadow:
+                0 7px 0 #303030,
+                0 9px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        #omikujiButton:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 1px 0 #303030,
+                0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        #omikujiResult {
+            margin-top: 20px;
+            min-height: 65px;
+        }
+
+        #omikujiFortune {
+            font-size: 28px;
+            font-weight: bold;
+            color: #444444;
+            margin: 5px 0;
+        }
+
+        #omikujiMessage {
+            font-size: 13px;
+            color: #666666;
+            margin: 8px 0 0;
+            line-height: 1.7;
+        }
+
+        /* 見出しの両端だけにハートを表示 */
+        h1::before,
+        h1::after,
+        h2::before,
+        h2::after {
+            color: #e58aa8;
+        }
+
+        h1::before,
+        h2::before {
+            content: "♥ ";
+        }
+
+        h1::after,
+        h2::after {
+            content: " ♥";
+        }
+
+        #todoInput::placeholder {
+            color: #999999;
+        }
+
+        /* =========================
+           CSS：スマートフォン対応
+        ========================= */
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 18px;
+            }
+
+            .day {
+                padding: 8px 0;
+                font-size: 12px;
+            }
+
+            .todo-item {
+                gap: 7px;
+                padding: 10px 5px;
+            }
+
+            .delete-button {
+                padding: 6px 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+         HTML：ページの内容
+    ========================= -->
+
+    <div class="container">
+
+        <h1>ToDoリスト</h1>
+
+        <!-- カレンダー -->
+        <div class="calendar">
+
+            <div class="calendar-header">
+                <button id="prevMonth" class="month-button" aria-label="前の月">◀</button>
+                <span id="monthYear"></span>
+                <button id="nextMonth" class="month-button" aria-label="次の月">▶</button>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid"></div>
+
+        </div>
+
+        <!-- 選択した日付 -->
+        <h2 id="selectedDateTitle"></h2>
+
+        <!-- ToDo入力欄と期限 -->
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="todoInput"
+                placeholder="やることを入力"
+                aria-label="やることを入力"
+            >
+
+            <div class="deadline-area">
+                <label for="deadlineInput">期限：</label>
+                <input
+                    type="date"
+                    id="deadlineInput"
+                    aria-label="期限を設定"
+                >
+            </div>
+
+            <button id="addButton">追加</button>
+
+        </div>
+
+        <!-- ToDo一覧 -->
+        <ul id="todoList"></ul>
+
+        <p id="emptyMessage">この日の予定はありません。</p>
+
+        <p id="todoCount"></p>
+
+        <!-- おみくじ -->
+        <div class="omikuji-area">
+
+            <h2>今日のおみくじ</h2>
+
+            <p class="omikuji-description">
+                ボタンを押して今日の運勢を占おう！
+            </p>
+
+            <button id="omikujiButton">おみくじを引く！</button>
+
+            <div id="omikujiResult" aria-live="polite">
+                <p id="omikujiFortune"></p>
+                <p id="omikujiMessage"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        /* =========================
+           JavaScript：ToDoアプリの機能
+        ========================= */
+
+        // HTMLの要素を取得
+        const todoInput = document.getElementById("todoInput");
+        const deadlineInput = document.getElementById("deadlineInput");
+        const addButton = document.getElementById("addButton");
+        const todoList = document.getElementById("todoList");
+        const emptyMessage = document.getElementById("emptyMessage");
+        const todoCount = document.getElementById("todoCount");
+
+        const calendarGrid = document.getElementById("calendarGrid");
+        const monthYear = document.getElementById("monthYear");
+        const selectedDateTitle = document.getElementById("selectedDateTitle");
+
+        const prevMonth = document.getElementById("prevMonth");
+        const nextMonth = document.getElementById("nextMonth");
+
+        // 今日の日付
+        const today = new Date();
+
+        // 選択中の日付
+        let selectedDate = formatDate(today);
+
+        // 表示中の年月
+        let currentYear = today.getFullYear();
+        let currentMonth = today.getMonth();
+
+        // ToDoデータ
+        let todos = [];
+
+        // 日付を YYYY-MM-DD の形にする
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+
+        // =========================
+        // localStorageからデータを読み込む
+        // =========================
+
+        try {
+            const savedTodos = localStorage.getItem("todos");
+
+            if (savedTodos) {
+                const parsedTodos = JSON.parse(savedTodos);
+
+                if (Array.isArray(parsedTodos)) {
+                    todos = parsedTodos.filter(todo =>
+                        todo &&
+                        typeof todo.text === "string" &&
+                        typeof todo.completed === "boolean" &&
+                        typeof todo.date === "string"
+                    );
+
+                    // 以前のToDoデータにも対応する
+                    todos.forEach(todo => {
+                        if (typeof todo.deadline !== "string") {
+                            todo.deadline = "";
+                        }
+                    });
+                }
+            }
+        } catch (error) {
+            todos = [];
+        }
+
+        // データを保存する
+        function saveTodos() {
+            try {
+                localStorage.setItem("todos", JSON.stringify(todos));
+            } catch (error) {
+                alert("データを保存できませんでした。");
+            }
+        }
+
+        // =========================
+        // カレンダーを表示する
+        // =========================
+
+        function showCalendar() {
+            calendarGrid.innerHTML = "";
+
+            const year = currentYear;
+            const month = currentMonth;
+
+            monthYear.textContent = `${year}年 ${month + 1}月`;
+
+            // 曜日を表示
+            const weekDays = ["日", "月", "火", "水", "木", "金", "土"];
+
+            weekDays.forEach(day => {
+                const dayName = document.createElement("div");
+                dayName.className = "day-name";
+                dayName.textContent = day;
+                calendarGrid.appendChild(dayName);
+            });
+
+            // 月の最初の曜日
+            const firstDay = new Date(year, month, 1).getDay();
+
+            // 月の日数
+            const lastDate = new Date(year, month + 1, 0).getDate();
+
+            // 最初の曜日まで空白を入れる
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement("div");
+                empty.className = "empty";
+                calendarGrid.appendChild(empty);
+            }
+
+            // 日付を表示
+            for (let day = 1; day <= lastDate; day++) {
+                const date = new Date(year, month, day);
+                const dateString = formatDate(date);
+
+                const dayElement = document.createElement("div");
+                dayElement.className = "day";
+                dayElement.textContent = day;
+
+                // 今日の日付
+                if (dateString === formatDate(today)) {
+                    dayElement.classList.add("today");
+                }
+
+                // 選択中の日付
+                if (dateString === selectedDate) {
+                    dayElement.classList.add("selected");
+                }
+
+                // 予定がある日
+                const hasTodo = todos.some(todo => todo.date === dateString);
+
+                if (hasTodo) {
+                    dayElement.classList.add("has-todo");
+                }
+
+                // 日付をクリックしたとき
+                dayElement.addEventListener("click", () => {
+                    selectedDate = dateString;
+                    showCalendar();
+                    showTodos();
+                });
+
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // =========================
+        // 選択した日のToDoを表示する
+        // =========================
+
+        function showTodos() {
+            todoList.innerHTML = "";
+
+            selectedDateTitle.textContent = `${selectedDate} のやること`;
+
+            // 選択した日付のToDoだけを取り出す
+            const selectedTodos = todos.filter(todo => todo.date === selectedDate);
+
+            // ToDoがないとき
+            if (selectedTodos.length === 0) {
+                emptyMessage.style.display = "block";
+            } else {
+                emptyMessage.style.display = "none";
+            }
+
+            // 今日の日付
+            const todayString = formatDate(new Date());
+
+            // ToDoを一つずつ表示
+            selectedTodos.forEach(todo => {
+                const li = document.createElement("li");
+                li.className = "todo-item";
+
+                // チェックボックス
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = todo.completed;
+                checkbox.setAttribute("aria-label", todo.text + "を完了にする");
+
+                // チェックしたとき
+                checkbox.addEventListener("change", () => {
+                    todo.completed = checkbox.checked;
+                    saveTodos();
+                    showTodos();
+                });
+
+                // ToDoの内容を入れる場所
+                const content = document.createElement("div");
+                content.className = "todo-content";
+
+                // ToDoの文字
+                const text = document.createElement("span");
+                text.className = "todo-text";
+                text.textContent = todo.text;
+
+                if (todo.completed) {
+                    text.classList.add("completed");
+                }
+
+                content.appendChild(text);
+
+                // 期限が設定されている場合
+                if (todo.deadline) {
+                    const deadlineText = document.createElement("span");
+                    deadlineText.className = "deadline-text";
+
+                    // 期限を表示
+                    deadlineText.textContent = `期限：${todo.deadline}`;
+
+                    // 期限切れかどうかを判定
+                    if (!todo.completed && todo.deadline < todayString) {
+                        deadlineText.textContent += "（期限切れ）";
+                        deadlineText.classList.add("overdue");
+                    }
+
+                    // 完了済みの場合
+                    if (todo.completed) {
+                        deadlineText.classList.add("completed-deadline");
+                    }
+
+                    content.appendChild(deadlineText);
+                }
+
+                // 削除ボタン
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "delete-button";
+                deleteButton.textContent = "削除";
+                deleteButton.setAttribute("aria-label", todo.text + "を削除");
+
+                // 削除したとき
+                deleteButton.addEventListener("click", () => {
+                    todos = todos.filter(item => item !== todo);
+                    saveTodos();
+                    showCalendar();
+                    showTodos();
+                });
+
+                li.appendChild(checkbox);
+                li.appendChild(content);
+                li.appendChild(deleteButton);
+
+                todoList.appendChild(li);
+            });
+
+            // 件数を表示
+            const completedCount = selectedTodos.filter(todo => todo.completed).length;
+            const totalCount = selectedTodos.length;
+            const remainingCount = totalCount - completedCount;
+
+            todoCount.textContent =
+                `残り ${remainingCount} 件 / 全 ${totalCount} 件`;
+        }
+
+        // =========================
+        // ToDoを追加する
+        // =========================
+
+        function addTodo() {
+            const text = todoInput.value.trim();
+            const deadline = deadlineInput.value;
+
+            // 空欄なら追加しない
+            if (text === "") {
+                return;
+            }
+
+            // 新しいToDoを作成
+            const newTodo = {
+                text: text,
+                completed: false,
+                date: selectedDate,
+                deadline: deadline
+            };
+
+            todos.push(newTodo);
+
+            // 保存
+            saveTodos();
+
+            // 入力欄を空にする
+            todoInput.value = "";
+            deadlineInput.value = "";
+
+            // 画面を更新
+            showCalendar();
+            showTodos();
+        }
+
+        // 追加ボタンを押したとき
+        addButton.addEventListener("click", addTodo);
+
+        // Enterキーを押したとき
+        todoInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                addTodo();
+            }
+        });
+
+        // =========================
+        // カレンダーの月を移動する
+        // =========================
+
+        // 前の月
+        prevMonth.addEventListener("click", () => {
+            currentMonth--;
+
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+
+            showCalendar();
+        });
+
+        // 次の月
+        nextMonth.addEventListener("click", () => {
+            currentMonth++;
+
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+
+            showCalendar();
+        });
+
+        // =========================
+        // おみくじの機能
+        // =========================
+
+        const omikujiButton = document.getElementById("omikujiButton");
+        const omikujiFortune = document.getElementById("omikujiFortune");
+        const omikujiMessage = document.getElementById("omikujiMessage");
+
+        // 運勢ごとに複数のコメントを用意
+        const fortunes = [
+            {
+                name: "大吉",
+                messages: [
+                    "今日は最高の一日になりそう！新しいことに挑戦してみよう！",
+                    "思いがけない幸運が訪れるかも！笑顔を忘れずに！",
+                    "努力が実を結ぶ予感！自信を持って進もう！",
+                    "何をしてもうまくいきそう！思い切って行動してみよう！",
+                    "素敵な出会いや発見があるかも！周りに注目してみて！",
+                    "今日はラッキーデー！やりたかったことを始めてみよう！"
+                ]
+            },
+            {
+                name: "中吉",
+                messages: [
+                    "いいことがありそう！いつも通り頑張れば大丈夫！",
+                    "少しずつ運気が上昇中！焦らず進んでいこう！",
+                    "周りの人との会話を大切にするといいことがあるかも！",
+                    "小さな努力が大きな結果につながりそう！",
+                    "新しいことを始めるのにぴったりな日かも！",
+                    "自分を信じて行動すれば、きっといい方向に進むよ！"
+                ]
+            },
+            {
+                name: "小吉",
+                messages: [
+                    "小さな幸せが見つかるかも。周りをよく見てみよう！",
+                    "いつもより少し丁寧に過ごすといいことがありそう！",
+                    "身近な人に感謝を伝えてみよう！",
+                    "何気ない一日にも素敵な発見があるかも！",
+                    "自分のペースを大切にするといい日になりそう！",
+                    "好きなことをしてリフレッシュしてみよう！"
+                ]
+            },
+            {
+                name: "吉",
+                messages: [
+                    "落ち着いて過ごすといい日になりそう！",
+                    "いつもの頑張りが誰かに伝わっているかも！",
+                    "笑顔で過ごせば、自然といいことがやってきそう！",
+                    "身の回りを整理すると気分もすっきりするよ！",
+                    "今日は自分の好きなことに時間を使ってみよう！",
+                    "何事も前向きに考えると、いい発見がありそう！"
+                ]
+            },
+            {
+                name: "末吉",
+                messages: [
+                    "焦らずゆっくり進もう。努力はきっと実るよ！",
+                    "今は準備のとき。これからの成長に期待しよう！",
+                    "小さな一歩を大切にするといいことがありそう！",
+                    "今日は無理せず、自分のペースで過ごしてみよう！",
+                    "新しいことを学ぶと、未来につながるかも！",
+                    "落ち着いて行動すれば、きっと道が開けるよ！"
+                ]
+            },
+            {
+                name: "凶",
+                messages: [
+                    "今日は慎重に。無理せず自分のペースで過ごそう！",
+                    "忘れ物に気をつけて！出かける前に確認しよう！",
+                    "慌てずに一つずつ取り組めば大丈夫！",
+                    "今日は早めの準備を心がけてみよう！",
+                    "ゆっくり休む時間も大切にしてね！",
+                    "失敗しても大丈夫！明日はきっといい日になるよ！"
+                ]
+            }
+        ];
+
+        // =========================
+        // 1日1回のおみくじ機能
+        // =========================
+
+        // 今日の日付を取得
+        function getTodayString() {
+            return formatDate(new Date());
+        }
+
+        // おみくじの結果を保存するキー
+        const omikujiStorageKey = "dailyOmikuji";
+
+        // おみくじの結果を保存する
+        function saveOmikuji(result) {
+            try {
+                localStorage.setItem(
+                    omikujiStorageKey,
+                    JSON.stringify(result)
+                );
+                return true;
+            } catch (error) {
+                alert("おみくじの結果を保存できませんでした。");
+                return false;
+            }
+        }
+
+        // 保存されている今日のおみくじを読み込む
+        function loadOmikuji() {
+            try {
+                const savedResult = localStorage.getItem(omikujiStorageKey);
+
+                if (!savedResult) {
+                    return null;
+                }
+
+                const result = JSON.parse(savedResult);
+
+                // 保存された日付が今日と同じか確認
+                if (
+                    result &&
+                    result.date === getTodayString() &&
+                    typeof result.fortune === "string" &&
+                    typeof result.message === "string"
+                ) {
+                    return result;
+                }
+
+                return null;
+
+            } catch (error) {
+                return null;
+            }
+        }
+
+        // おみくじの結果を画面に表示する
+        function showOmikujiResult(result) {
+            omikujiFortune.textContent = result.fortune;
+            omikujiMessage.textContent = result.message;
+        }
+
+        // すでに今日引いている場合の表示
+        function setOmikujiAlreadyDrawn() {
+            omikujiButton.disabled = true;
+            omikujiButton.textContent = "今日はもう引きました！";
+        }
+
+        // おみくじを引く
+        function drawOmikuji() {
+
+            // すでに引いていたら何もしない
+            if (omikujiButton.disabled) {
+                return;
+            }
+
+            // 運勢をランダムに選ぶ
+            const randomIndex = Math.floor(Math.random() * fortunes.length);
+            const result = fortunes[randomIndex];
+
+            // 選ばれた運勢のコメントをランダムに選ぶ
+            const messageIndex = Math.floor(
+                Math.random() * result.messages.length
+            );
+
+            const message = result.messages[messageIndex];
+
+            // 保存する結果を作成
+            const omikujiResult = {
+                date: getTodayString(),
+                fortune: result.name,
+                message: message
+            };
+
+            // 結果を保存できた場合だけ表示する
+            if (saveOmikuji(omikujiResult)) {
+                showOmikujiResult(omikujiResult);
+                setOmikujiAlreadyDrawn();
+            }
+        }
+
+        // ボタンを押したとき
+        omikujiButton.addEventListener("click", drawOmikuji);
+
+        // =========================
+        // 最初に画面を表示する
+        // =========================
+
+        showCalendar();
+        showTodos();
+
+        // 今日のおみくじを確認する
+        const todayOmikuji = loadOmikuji();
+
+        if (todayOmikuji) {
+            // 今日すでに引いていたら保存された結果を表示
+            showOmikujiResult(todayOmikuji);
+
+            // ボタンを押せなくする
+            setOmikujiAlreadyDrawn();
+        }
+
+    </script>
+
+</body>
+</html>
+
